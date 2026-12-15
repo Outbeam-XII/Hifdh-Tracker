@@ -321,7 +321,7 @@ document.addEventListener("click",function(e){
 
  render()});
 // >>> PASTE YOUR FIREBASE CONFIG ON THE NEXT LINE (replace everything from the { to the }) <<<
-var FB_CONFIG={apiKey:"PASTE_API_KEY",authDomain:"PASTE",projectId:"PASTE",appId:"PASTE"};
+var FB_CONFIG={apiKey:"AIzaSyCCfBTX8AN1cHZrh5dr_MkMXAC5TQQZJ_g",authDomain:"hifdh-tracker-b4ab5.firebaseapp.com",projectId:"hifdh-tracker-b4ab5",storageBucket:"hifdh-tracker-b4ab5.firebasestorage.app",messagingSenderId:"118571487750",appId:"1:118571487750:web:48452d4f9a27978968e987"};
 var RO_OK=["tab","day","side","popen","pclose","pswitch","pview","sclose","sopen","stab","sj","sback","pedit","pcancel","psave","pdel","padd","ncancel","nj","nopen","npg","ncreate","signin","signout"];
 var SY={db:null,uid:null,others:{},names:{},t:null,last:""};
 function push(){if(!SY.db)return;clearTimeout(SY.t);SY.t=setTimeout(function(){P.upd=P.upd||Date.now();SY.db.doc("hifdh/"+SY.uid).set({json:JSON.stringify({upd:P.upd,list:P.list}),at:Date.now(),name:(SY.me&&SY.me.displayName)||""}).catch(function(){ui.sync="off"})},1200)}
