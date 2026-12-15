@@ -291,7 +291,8 @@ document.addEventListener("click",function(e){
  else if(a=="sq"){var rs=S.sq||(S.sq={}),rr=rs[d]||(rs[d]={});rr[el.dataset.k]=!rr[el.dataset.k]}
  else if(a=="sstart"){if(!ui.sc){ui.sc=1;toast("Tap again to start from today")}else{ui.sc=0;var t0=T();S.start=t0;[S.days,S.lines,S.sq].forEach(function(o){if(o)for(var k in o)if(k<t0)delete o[k]});view=anchor();toast("Start day set to today")}}
  else if(a=="signin"){var pr=new firebase.auth.GoogleAuthProvider();SY.auth.signInWithPopup(pr).catch(function(e){if(e&&e.code!="auth/popup-closed-by-user"&&e.code!="auth/cancelled-popup-request")SY.auth.signInWithRedirect(pr)})}
- else if(a=="signout"){SY.auth.signOut()}
+ else if(a=="signout"){var fin=function(){SY.auth.signOut().then(function(){P={cur:0,list:[{id:Date.now(),name:"Me",img:"",data:Object.assign(blank(),{start:T()})}]};try{localStorage.removeItem(PK)}catch(e){}SY.last=JSON.stringify({list:P.list});S=P.list[0].data;view=anchor();ui.ro=null;ui.prof=0;ui.pe=null;SY.others={};toast("Signed out. This device was cleared.");render()})};
+ if(SY.db){var d0=SY.db;clearTimeout(SY.t);SY.db=null;d0.doc("hifdh/"+SY.uid).set({json:JSON.stringify({upd:P.upd||Date.now(),list:P.list}),at:Date.now(),name:(SY.me&&SY.me.displayName)||""}).catch(function(){}).then(fin)}else fin()}
  else if(a=="rate")ui.modal=+el.dataset.j;
  else if(a=="setr"){S.rate[ui.modal]=+el.dataset.v;ui.modal=0;toast("Saved. Restart the cycle to use the new rating.")}
  else if(a=="mclose")ui.modal=0;
@@ -326,7 +327,7 @@ var RO_OK=["tab","day","side","popen","pclose","pswitch","pview","sclose","sopen
 var SY={db:null,uid:null,others:{},names:{},t:null,last:""};
 function push(){if(!SY.db)return;clearTimeout(SY.t);SY.t=setTimeout(function(){P.upd=P.upd||Date.now();SY.db.doc("hifdh/"+SY.uid).set({json:JSON.stringify({upd:P.upd,list:P.list}),at:Date.now(),name:(SY.me&&SY.me.displayName)||""}).catch(function(){ui.sync="off"})},1200)}
 function adopt(r){P.list=r.list;P.upd=r.upd;P.list.forEach(function(p){migrate(p.data)});if(P.cur>=P.list.length)P.cur=0;if(!ui.ro)S=P.list[P.cur].data;SY.last=JSON.stringify({list:P.list});render()}
-function friendsHtml(){var st=ui.sync,h="<div class='mut' style='margin:14px 0 6px'>"+(st=="on"?"Sync on · signed in as "+esc((SY.me&&(SY.me.email||SY.me.displayName))||"you"):st=="out"?"Sign in to sync across devices and see friends":st=="denied"?"This Google account isn’t on the allowed list":st=="setup"?"Sync isn’t set up yet (add your Firebase config)":"Sync off")+"</div>";
+function friendsHtml(){var st=ui.sync,h="<div class='mut' style='margin:14px 0 6px'>"+(st=="on"?"Sync on · signed in as "+esc((SY.me&&(SY.me.email||SY.me.displayName))||"you"):st=="out"?"Sign in to sync across devices and see friends":st=="denied"?"The account "+esc((SY.me&&SY.me.email)||"")+" isn’t on the allowed list":st=="setup"?"Sync isn’t set up yet (add your Firebase config)":"Sync off")+"</div>";
  if(st=="out")h+="<button data-a='signin'>Sign in with Google</button>";
  if(st=="on"||st=="denied")h+="<button data-a='signout' style='padding:6px 14px'>Sign out</button>";
  Object.keys(SY.others).forEach(function(u){var nm=(SY.names&&SY.names[u]&&SY.names[u].name)||"Friend";SY.others[u].forEach(function(p,i){h+="<div class='prow'><button class='pb "+(ui.ro&&ui.ro.u==u&&ui.ro.i==i?"on":"")+"' data-a='pview' data-u='"+esc(u)+"' data-i='"+i+"'>"+av(p,36)+"<span>"+esc(p.name)+"<div class='mut'>"+esc(nm)+" · view only</div></span></button></div>"})});return h}
