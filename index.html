@@ -110,7 +110,8 @@ input.tx{width:100%;max-width:280px;background:var(--soft);color:var(--ink);bord
 .tabs3{display:flex;justify-content:center;gap:8px;padding-top:10px}.tabs3 .t{padding:9px 20px}.tabs3 .t.on{background:#fff;color:var(--bg)}
 .sqc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50vh}
 .bot{padding-bottom:100px}
-.rob{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#fff;color:var(--bg);padding:6px 8px 6px 16px;border-radius:99px;font-size:13px;z-index:8;display:flex;gap:10px;align-items:center;white-space:nowrap}.rob button{padding:4px 12px;background:rgba(10,19,37,.1);color:var(--bg)}
+.rob{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;background:#fff;color:var(--bg);padding:8px 10px;border-radius:14px;font-size:12.5px;line-height:1.35;z-index:8;max-width:190px;text-align:left}.rob button{display:block;margin-top:6px;padding:4px 12px;font-size:12.5px;background:rgba(10,19,37,.1);color:var(--bg)}
+@media(max-width:700px){.hasrob .top{margin-top:62px}}
 .pb.on .mut{color:rgba(10,19,37,.65)}
 </style></head><body>
 <div id="app"></div><div class="toast" id="toast"></div>
@@ -310,11 +311,11 @@ function render(){
  else{if(!view)view=anchor();h=tab=="mem"?vMem():tab=="sq"?vSqi():vRev();h+=navbar()}
  if(!ui.sm){if(!tm)h+="<button class='cog' data-a='sopen'>⚙︎</button>";h+="<button class='cog pbt' data-a='popen'>"+av(tp,46)+"</button>"}
  if(ui.set&&!tm&&!ui.sm)h+=vSet();if(ui.modal)h+=vModal();
- if(ui.sm&&ui.stv)h+="<div class='rob'>Viewing "+esc(ui.stv.name)+" · view only <button data-a='sexit'>Exit</button></div>";
- else if(ui.ro){var rq=(SY.others[ui.ro.u]||[])[ui.ro.i];h+="<div class='rob'>Viewing "+esc(rq?rq.name:"")+" · view only <button data-a='pswitch' data-i='"+P.cur+"'>Back to mine</button></div>"}
- else if(!ui.sm&&tp.type=="teacher"&&ui.ts!=null&&tp.students[ui.ts])h+="<div class='rob'>Editing "+esc(tp.students[ui.ts].name)+" · <button data-a='sback2'>Back to students</button></div>";
+ if(ui.sm&&ui.stv)h+="<div class='rob'>Viewing "+esc(ui.stv.name)+" · view only<br><button data-a='sexit'>Exit</button></div>";
+ else if(ui.ro){var rq=(SY.others[ui.ro.u]||[])[ui.ro.i];h+="<div class='rob'>Viewing "+esc(rq?rq.name:"")+" · view only<br><button data-a='pswitch' data-i='"+P.cur+"'>Back to mine</button></div>"}
+ else if(!ui.sm&&tp.type=="teacher"&&ui.ts!=null&&tp.students[ui.ts])h+="<div class='rob'>Editing "+esc(tp.students[ui.ts].name)+"<br><button data-a='sback2'>Back to students</button></div>";
  if(ui.prof&&!ui.sm)h+=vProf();if(ui.np&&!ui.sm)h+=vNew();if(ui.sh!=null&&!ui.sm&&tp.students)h+=vShare();
- document.getElementById("app").innerHTML=h;save()}
+ document.getElementById("app").innerHTML=h;try{document.body.classList.toggle("hasrob",h.indexOf("class='rob'")>-1)}catch(e){}save()}
 
 document.addEventListener("click",function(e){
  var el=e.target.closest("[data-a]");if(!el)return;var a=el.dataset.a,d=view;cap();if(a!="reset")ui.rc=0;if(a!="pdel")ui.delc=0;if(a!="sstart")ui.sc=0;if(a!="sdel")ui.sdc=null;if(ui.sm&&["tab","day","side","sexit"].indexOf(a)<0)return;if(ui.ro&&RO_OK.indexOf(a)<0){toast("View only");return}
