@@ -122,7 +122,7 @@ function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 function T(){return fmt(new Date())}
 function pd(s){var a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])}
 function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return fmt(d)}
-function init(){var k={},p;for(p=402;p<=604;p++)k[p]=1;for(p=382;p<=391;p++)k[p]=1;for(p=396;p<=401;p++)k[p]=1;return{known:k,rate:{},days:{},lines:{},rev:{},sq:{},cyc:null,cycles:0,goal:30,carry:0,v:3,start:START}}
+function init(){var d=blank();d.start=T();d.goal=15;return d}
 function blank(){return{known:{},rate:{},days:{},lines:{},rev:{},cyc:null,cycles:0,goal:15,carry:0,v:3}}
 function migrate(d){if(!d||!d.known)return;if(d.cyc&&!d.cyc.days)d.cyc=null;if(d.v!=3){d.v=3;for(var k in d.days){var r=d.days[k],n=(r.pages||[]).length;if(r.lines&&n&&r.lines==n*30)r.lines=n*15;else if(r.lines>60)r.lines=Math.round(r.lines/2)}for(k in d.lines)d.lines[k]=Math.max(1,Math.round(d.lines[k]/2))}if(!d.goal)d.goal=30;if(d.carry==null)d.carry=0}
 function ST(){return(S&&S.start)||START}
