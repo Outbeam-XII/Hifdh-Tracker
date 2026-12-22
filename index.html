@@ -133,9 +133,9 @@ function load(){P=null;try{var x=localStorage.getItem(PK);if(x)P=JSON.parse(x);e
 function save(){var j=JSON.stringify({list:P.list});if(j!==SY.last){SY.last=j;P.upd=Date.now();push()}try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="toast s";clearTimeout(toast.h);toast.h=setTimeout(function(){t.className="toast"},2600)}
 function IP(){return!!(S&&S.script=="indopak")}
-function TP(){return IP()?610:604}
-var IPS=[0,1,22,42,62,82,102,122,142,162,182,202,222,242,261,282,302,322,342,362,381,402,422,442,462,482,502,522,542,562,586];
-var IPE=[0,21,41,61,81,101,121,141,161,181,201,221,241,261,281,301,321,341,361,381,401,421,441,461,481,501,521,541,561,585,610];
+function TP(){return IP()?611:604}
+var IPS=[0,1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,403,423,443,463,483,503,523,543,563,587];
+var IPE=[0,21,41,61,81,101,121,141,161,181,201,221,241,261,281,301,321,341,361,381,402,422,442,462,482,502,522,542,562,586,611];
 function js(j){return IP()?IPS[j]:j==1?1:2+(j-1)*20}
 function je(j){return IP()?IPE[j]:j==30?604:js(j+1)-1}
 function juzOf(p){if(IP()){for(var j=30;j>=1;j--)if(p>=IPS[j])return j;return 1}return p<=21?1:Math.min(30,Math.floor((p-2)/20)+1)}
@@ -144,18 +144,18 @@ function full(j,k){return cnt(j,k)==je(j)-js(j)+1}
 function curJ(k){for(var j=30;j>=1;j--)if(!full(j,k))return j;return 0}
 function np(k,n){var j=curJ(k),o=[];if(!j)return o;for(var p=js(j);p<=je(j)&&o.length<n;p++)if(!k[p])o.push(p);return o}
 function anchor(){return T()>ST()?T():ST()}
-function planDay(k,carry,g){var tot=carry+g,n=Math.floor(tot/15),pp=np(k,n);return{pages:pp,carry:pp.length<n?0:tot-n*15}}
+function planDay(k,carry,g){var tot=carry+g,n=Math.floor(tot/15),pp=np(k,n);return{pages:pp,carry:pp.length<n?0:tot-n*15,short:pp.length>0&&pp.length<n}}
 function finOf(y,sf){var r=S.days[y];return(r&&r.done&&r.fin)||sf[y]||0}
-function testOn(y,sf){var a=finOf(addD(y,-1),sf);if(a)return{j:a,part:0};var b=finOf(addD(y,-2),sf);if(b)return{j:b,part:1};return null}
+function testOn(y,sf){var d1=addD(y,-1),a=finOf(d1,sf);if(a&&!(S.sk&&S.sk[d1]))return{j:a,part:0,fd:d1};var d2=addD(y,-2),b=finOf(d2,sf);if(b&&!(S.sk&&S.sk[d2]))return{j:b,part:1,fd:d2};return null}
 function trg(j,p){return p?[je(j)-9,je(j)]:[js(j),js(j)+9]}
 function tdesc(t){var r=trg(t.j,t.part);return"Juz test · Juz "+t.j+" · "+(t.part?"last":"first")+" 10 pages (pp. "+r[0]+"–"+r[1]+")"}
 function testDays(){var n=0;for(var j=1;j<=30;j++)if(!full(j))n++;return 2*Math.max(0,n-1)}
 function markFin(k,pl){if(pl.pages.length){var jj=juzOf(pl.pages[pl.pages.length-1]);if(full(jj,k))return jj}return 0}
-function dayInfo(d){var r=S.days[d];if(r&&r.done){if(r.test)return{test:r.test,pages:[]};var q=r.pages||[];return{pages:q,work:q[0]}}
+function dayInfo(d){var r=S.days[d];if(r&&r.done){if(r.test)return{test:r.test,pages:[]};var q=r.pages||[];return{pages:q,work:q[0],short:r.short}}
  var k=Object.assign({},S.known),c=S.carry||0,g=S.goal,x=anchor(),sf={},pl,t;
- if(d<x){t=testOn(d,{});if(t)return{test:t,pages:[]};pl=planDay(k,c,S.lines[d]||g);return{pages:pl.pages,work:pl.pages[0]||np(k,1)[0]}}
+ if(d<x){t=testOn(d,{});if(t)return{test:t,pages:[]};pl=planDay(k,c,S.lines[d]||g);return{pages:pl.pages,work:pl.pages[0]||np(k,1)[0],short:pl.short}}
  for(;;){var dn=S.days[x]&&S.days[x].done;t=testOn(x,sf);
-  if(x==d){if(t)return{test:t,pages:[]};pl=planDay(k,c,S.lines[d]||g);return{pages:pl.pages,work:pl.pages[0]||np(k,1)[0]}}
+  if(x==d){if(t)return{test:t,pages:[]};pl=planDay(k,c,S.lines[d]||g);return{pages:pl.pages,work:pl.pages[0]||np(k,1)[0],short:pl.short}}
   if(!dn&&!t){pl=planDay(k,c,g);pl.pages.forEach(function(q){k[q]=1});c=pl.carry;var f=markFin(k,pl);if(f)sf[x]=f}
   x=addD(x,1)}}
 function rngs(j){var o=[],a=0,p;for(p=js(j);p<=je(j)+1;p++){if(S.known[p]){if(!a)a=p}else if(a){o.push(a==p-1?a:a+"–"+(p-1));a=0}}return o.join(", ")}
@@ -164,7 +164,7 @@ function streak(){var d=T(),n=0;if(!done(d))d=addD(d,-1);while(d>=ST()&&done(d))
 function undo(d){var r=S.days[d];if(r){(r.pages||[]).forEach(function(p){delete S.known[p]});S.carry=r.carry0||0}delete S.days[d]}
 function setDone(d,lines,fire){if(done(d))undo(d);
  var c=S.carry||0,tot=c+lines,n=Math.floor(tot/15),pp=np(S.known,n);pp.forEach(function(p){S.known[p]=1});S.carry=pp.length<n?0:tot-n*15;
- S.days[d]={done:1,lines:lines,pages:pp,carry0:c};delete S.lines[d];
+ S.days[d]={done:1,lines:lines,pages:pp,carry0:c,short:pp.length>0&&pp.length<n};delete S.lines[d];
  if(pp.length){var jj=juzOf(pp[pp.length-1]);if(full(jj)){S.days[d].fin=jj;toast("Juz "+jj+" complete! The next two days are juz test days.")}}
  if(fire)doFire()}
 function doFire(){ui.hold=streak();var f=document.createElement("div");f.className="fire";var h="<em>🔥</em>";
@@ -184,15 +184,15 @@ function av(p,sz){return p.img?"<img class='av' style='width:"+sz+"px;height:"+s
 function cap(){var g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
  if((v=g("pname"))!==null)ui.edName=v;if((v=g("pgoal"))!==null)ui.edGoal=v;if(ui.np){if((v=g("nname"))!==null)ui.np.name=v;if((v=g("ngoal"))!==null)ui.np.goal=v}}
 function vMem(){
- var d=view,r=S.days[d],dn=done(d),inf=dayInfo(d),ts=inf.test,pp=inf.pages,wk=inf.work||np(S.known,1)[0],lines=dn?r.lines:(S.lines[d]||S.goal),fut=d>T();
+ var d=view,r=S.days[d],dn=done(d),inf=dayInfo(d),ts=inf.test,sh=inf.short,pp=inf.pages,wk=inf.work||np(S.known,1)[0],lines=dn?r.lines:(S.lines[d]||S.goal),fut=d>T();
  var j=wk?juzOf(wk):(curJ()||1),st=ui.hold!=null?ui.hold:streak();
  var tot=Object.keys(S.known).length,cj=curJ()||1,tj=je(cj)-js(cj)+1,PL=S.paceL||S.goal,span=sim(PL),left=span-(S.days[T()]&&S.days[T()].done&&anchor()==T()?1:0),fin=addD(anchor(),Math.max(span-1,0));
  var h="<div class='w mem'><div class='r1'>"+tabs()+"<div class='top'><button data-a='day' data-n='-1' "+(d<=ST()?"disabled":"")+">‹</button><div class='streak "+(ui.pop?"pop":"")+"'>"+flame()+"<span>"+st+"</span></div><button data-a='day' data-n='1'>›</button></div>";
  h+="<div class='date'>"+pd(d).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})+"</div>";
- h+="<div class='mut'>"+(ts?tdesc(ts):pp.length?"Pages "+(pp.length>1?pp[0]+"–"+pp[pp.length-1]:pp[0])+" · Juz "+juzOf(pp[0]):wk?"Page "+wk+" (in progress) · Juz "+j:"The whole Quran is memorized")+"</div>";
+ h+="<div class='mut'>"+(ts?tdesc(ts):pp.length?(sh?"Finish Juz · ":"")+"Page"+(pp.length>1?"s ":" ")+(pp.length>1?pp[0]+"–"+pp[pp.length-1]:pp[0])+" · Juz "+juzOf(pp[0]):wk?"Page "+wk+" (in progress) · Juz "+j:"The whole Quran is memorized")+"</div>";
  h+="<div class='rings'>"+ring(tot/TP(),Math.round(tot*100/TP())+"%","Quran","var(--gold)")+ring(cnt(cj)/tj,cnt(cj)+"/"+tj,"Juz "+cj,"#fff")+"</div></div>";
- h+="<div class='midw'><button class='chk "+(dn?"on":"")+"' data-a='chk' "+(fut||!ts&&!wk&&!dn?"disabled":"")+"><span class='circ'>"+(dn?"✓":"")+"</span><span class='t'>"+(ts?"Completed juz test ("+(ts.part?"last":"first")+" 10 pages)":"Completed daily memorization ("+(lines==S.goal?pgT(S.goal):lines+" lines")+")")+"</span></button><div class='sub'>";
- if(ts){}else if(ui.edit)h+="<input type='number' id='ln' step='0.5' min='0.5' max='240' value='"+lines+"'> <button data-a='savel'>Save</button><div class='mut' style='margin-top:6px'>Every 15 lines is one page.</div>";
+ h+="<div class='midw'><button class='chk "+(dn?"on":"")+"' data-a='chk' "+(fut||!ts&&!wk&&!dn?"disabled":"")+"><span class='circ'>"+(dn?"✓":"")+"</span><span class='t'>"+(ts?"Completed juz test ("+(ts.part?"last":"first")+" 10 pages)":(sh?"Completed Finish Juz ("+pgT(pp.length*15)+")":"Completed daily memorization ("+(lines==S.goal?pgT(S.goal):lines+" lines")+")"))+"</span></button><div class='sub'>";
+ if(ts){if(!fut&&!dn)h+="<button class='link' data-a='skipt' data-fd='"+ts.fd+"'>skip juz test</button>"}else if(ui.edit)h+="<input type='number' id='ln' step='0.5' min='0.5' max='240' value='"+lines+"'> <button data-a='savel'>Save</button><div class='mut' style='margin-top:6px'>Every 15 lines is one page.</div>";
  else h+="<button class='link' data-a='edit'>enter a different amount</button>";
  if(fut&&!ui.edit)h+="<div class='mut'>This day opens on "+pd(d).toLocaleDateString()+"</div>";
  h+="</div></div>";
@@ -253,7 +253,7 @@ function vSet(){
  else{h+="<button data-a='sclose' style='float:right'>Done</button><h2 style='margin:6px 0;text-align:left'>Settings</h2><div class='seg2' style='clear:both'><button class='"+(ui.stab!="dp"?"on":"")+"' data-a='stab' data-t='pg'>Memorized</button><button class='"+(ui.stab=="dp"?"on":"")+"' data-a='stab' data-t='dp'>Display</button></div>";
   if(ui.stab=="dp"){
    h+="<div class='set2'><span>Show “Days left” line</span><button class='sw "+(S.hideDays?"":"on")+"' data-a='tog' data-k='hideDays'></button></div><div class='set2'><span>Show projected finish date</span><button class='sw "+(S.hideProj?"":"on")+"' data-a='tog' data-k='hideProj'></button></div><div class='set2'><span>Start day<div class='mut'>"+pd(ST()).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})+"</div></span><button data-a='sstart'>"+(ui.sc?"Tap again":"Set to today")+"</button></div>"}
-  else{h+="<div class='set2'><span>Mushaf script<div class='mut'>"+(IP()?"IndoPak · 610 pages":"Uthmani · 604 pages")+"</div></span><div class='seg2' style='margin:0'><button class='"+(IP()?"":"on")+"' data-a='scr' data-v='uthmani'>Uthmani</button><button class='"+(IP()?"on":"")+"' data-a='scr' data-v='indopak'>IndoPak</button></div></div><div class='mut' style='text-align:left'>Memorized pages by juz</div><div class='jl'>";
+  else{h+="<div class='set2'><span>Mushaf script<div class='mut'>"+(IP()?"IndoPak · 611 pages":"Uthmani · 604 pages")+"</div></span><div class='seg2' style='margin:0'><button class='"+(IP()?"":"on")+"' data-a='scr' data-v='uthmani'>Uthmani</button><button class='"+(IP()?"on":"")+"' data-a='scr' data-v='indopak'>IndoPak</button></div></div><div class='mut' style='text-align:left'>Memorized pages by juz</div><div class='jl'>";
    for(var j2=30;j2>=1;j2--)h+="<button data-a='sj' data-j='"+j2+"'><span>Juz "+j2+"</span><span class='mut'>"+cnt(j2)+"/"+(je(j2)-js(j2)+1)+"</span></button>";
    h+="</div><div class='mut' style='margin:18px 0 6px'>Backup of all profiles (copy this text, or paste one and restore)</div><textarea id='bk'>"+esc(JSON.stringify(P))+"</textarea><div style='margin-top:8px'><button data-a='rest'>Restore</button> <button data-a='reset'>Reset this profile</button></div>"}}
  return h+"</div></div>"}
@@ -352,6 +352,7 @@ document.addEventListener("click",function(e){
  else if(a=="sexit"){try{localStorage.removeItem("hifdh-sv")}catch(e){}location.href=location.pathname}
  else if(a=="scr"){S.script=el.dataset.v;var tp0=TP();for(var kp in S.known)if(+kp>tp0)delete S.known[kp];toast("Script changed. Check your memorized pages in each juz.")}
  else if(a=="nscr"){ui.np.script=el.dataset.v;ui.np.known={}}
+ else if(a=="skipt"){S.sk=S.sk||{};S.sk[el.dataset.fd]=1}
  else if(a=="rate")ui.modal=+el.dataset.j;
  else if(a=="setr"){S.rate[ui.modal]=+el.dataset.v;ui.modal=0;toast("Saved. Restart the cycle to use the new rating.")}
  else if(a=="mclose")ui.modal=0;
